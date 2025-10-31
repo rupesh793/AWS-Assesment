@@ -1,0 +1,33 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: RDS MariaDB Master and Replica
+
+Parameters:
+  VpcId: String
+  PrivateSubnet1: String
+  PrivateSubnet2: String
+  DBUser: String
+  DBPassword: String
+  DBName: String
+
+Resources:
+  DBSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Private Subnets
+      SubnetIds: [!Ref PrivateSubnet1, !Ref PrivateSubnet2]
+
+  RDSMaster:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      Engine: mariadb
+      MasterUsername: !Ref DBUser
+      MasterUserPassword: !Ref DBPassword
+      DBInstanceClass: db.t3.micro
+      AllocatedStorage: 20
+      DBSubnetGroupName: !Ref DBSubnetGroup
+      MultiAZ: true
+      PubliclyAccessible: false
+
+Outputs:
+  RDSEndpoint:
+    Value: !GetAtt RDSMaster.Endpoint.Address
